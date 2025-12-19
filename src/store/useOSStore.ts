@@ -13,24 +13,29 @@ interface OSState {
   activeWindowId: string | null;
   maxZIndex: number;
   isStartMenuOpen: boolean;
+  wallpaper: string;
   launchApp: (appId: string, title: string) => void;
   closeWindow: (id: string) => void;
   minimizeWindow: (id: string) => void;
+  toggleMaximize: (id: string) => void;
   focusWindow: (id: string) => void;
   toggleStartMenu: () => void;
   setStartMenuOpen: (open: boolean) => void;
+  setWallpaper: (url: string) => void;
+  minimizeAll: () => void;
 }
 export const useOSStore = create<OSState>((set) => ({
   windows: [],
   activeWindowId: null,
   maxZIndex: 10,
   isStartMenuOpen: false,
+  wallpaper: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=2070',
   launchApp: (appId, title) => set((state) => {
     const existing = state.windows.find(w => w.appId === appId);
+    const nextZ = state.maxZIndex + 1;
     if (existing) {
-      const nextZ = state.maxZIndex + 1;
       return {
-        windows: state.windows.map(w => 
+        windows: state.windows.map(w =>
           w.appId === appId ? { ...w, isMinimized: false, zIndex: nextZ } : w
         ),
         activeWindowId: existing.id,
@@ -39,7 +44,6 @@ export const useOSStore = create<OSState>((set) => ({
       };
     }
     const id = Math.random().toString(36).substring(7);
-    const nextZ = state.maxZIndex + 1;
     const newWindow: Window = {
       id,
       appId,
@@ -64,6 +68,9 @@ export const useOSStore = create<OSState>((set) => ({
     windows: state.windows.map(w => w.id === id ? { ...w, isMinimized: true } : w),
     activeWindowId: state.activeWindowId === id ? null : state.activeWindowId
   })),
+  toggleMaximize: (id) => set((state) => ({
+    windows: state.windows.map(w => w.id === id ? { ...w, isMaximized: !w.isMaximized } : w)
+  })),
   focusWindow: (id) => set((state) => {
     const nextZ = state.maxZIndex + 1;
     return {
@@ -73,5 +80,10 @@ export const useOSStore = create<OSState>((set) => ({
     };
   }),
   toggleStartMenu: () => set((state) => ({ isStartMenuOpen: !state.isStartMenuOpen })),
-  setStartMenuOpen: (open) => set({ isStartMenuOpen: open })
+  setStartMenuOpen: (open) => set({ isStartMenuOpen: open }),
+  setWallpaper: (url) => set({ wallpaper: url }),
+  minimizeAll: () => set((state) => ({
+    windows: state.windows.map(w => ({ ...w, isMinimized: true })),
+    activeWindowId: null
+  }))
 }));

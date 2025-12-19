@@ -3,55 +3,81 @@ import { format } from 'date-fns';
 import { useOSStore } from '@/store/useOSStore';
 import { APPS } from '@/lib/os-config';
 import { cn } from '@/lib/utils';
-import { LayoutGrid } from 'lucide-react';
+import { LayoutGrid, Minimize2 } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 export function Taskbar() {
   const [time, setTime] = useState(new Date());
   const toggleStartMenu = useOSStore(s => s.toggleStartMenu);
   const windows = useOSStore(s => s.windows);
   const focusWindow = useOSStore(s => s.focusWindow);
   const activeWindowId = useOSStore(s => s.activeWindowId);
+  const minimizeAll = useOSStore(s => s.minimizeAll);
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
   return (
-    <div className="fixed bottom-0 left-0 right-0 h-12 bg-black/20 backdrop-blur-2xl border-t border-white/10 flex items-center justify-between px-2 z-[9999]">
-      <div className="flex-1 flex items-center gap-1">
-        <button 
-          onClick={toggleStartMenu}
-          className="p-2 hover:bg-white/10 rounded-md transition-all group"
-        >
-          <LayoutGrid className="w-5 h-5 text-blue-400 group-hover:scale-110" />
-        </button>
-        <div className="flex items-center gap-1 ml-4">
+    <TooltipProvider delayDuration={200}>
+      <div className="fixed bottom-0 left-0 right-0 h-12 bg-black/30 backdrop-blur-3xl border-t border-white/5 flex items-center px-3 z-[9999]">
+        {/* Left: Start Button */}
+        <div className="flex items-center">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={toggleStartMenu}
+                className="p-2 hover:bg-white/10 rounded-lg transition-all group"
+              >
+                <LayoutGrid className="w-5 h-5 text-blue-400 group-hover:scale-110" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top">Start</TooltipContent>
+          </Tooltip>
+        </div>
+        {/* Center: Running Apps */}
+        <div className="flex-1 flex justify-center items-center gap-1.5">
           {windows.map(win => {
             const app = APPS.find(a => a.id === win.appId);
             const isActive = activeWindowId === win.id;
             return (
-              <button
-                key={win.id}
-                onClick={() => focusWindow(win.id)}
-                className={cn(
-                  "px-3 h-10 flex items-center gap-2 rounded-md transition-all relative",
-                  isActive ? "bg-white/20 shadow-inner" : "hover:bg-white/10"
-                )}
-              >
-                <span className="w-4 h-4">{app?.icon}</span>
-                <span className="text-xs font-medium hidden md:block">{win.title}</span>
-                {isActive && (
-                  <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-blue-400 rounded-full" />
-                )}
-              </button>
+              <Tooltip key={win.id}>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => focusWindow(win.id)}
+                    className={cn(
+                      "group relative px-2.5 h-10 flex items-center justify-center rounded-lg transition-all duration-300",
+                      isActive ? "bg-white/15 scale-105" : "hover:bg-white/10"
+                    )}
+                  >
+                    <div className={cn(
+                      "transition-transform duration-300",
+                      isActive ? "scale-110" : "group-hover:scale-110"
+                    )}>
+                      {app?.icon}
+                    </div>
+                    <div className={cn(
+                      "absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full transition-all duration-300",
+                      isActive ? "w-4 h-0.5 bg-blue-400" : win.isMinimized ? "w-1 h-1 bg-white/30" : "w-1 h-1 bg-blue-400/50"
+                    )} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top">{win.title}</TooltipContent>
+              </Tooltip>
             );
           })}
         </div>
-      </div>
-      <div className="flex items-center gap-4 px-4 text-xs font-medium text-white/80">
-        <div className="flex flex-col items-end">
-          <span>{format(time, 'HH:mm')}</span>
-          <span>{format(time, 'dd/MM/yyyy')}</span>
+        {/* Right: System Tray */}
+        <div className="flex items-center gap-3">
+          <div className="flex flex-col items-end text-[10px] font-medium text-white/70 select-none">
+            <span>{format(time, 'HH:mm')}</span>
+            <span>{format(time, 'dd/MM/yy')}</span>
+          </div>
+          <div 
+            onClick={minimizeAll}
+            className="w-1.5 h-8 border-l border-white/10 ml-2 cursor-pointer hover:bg-white/5 transition-colors"
+            title="Show Desktop"
+          />
         </div>
       </div>
-    </div>
+    </TooltipProvider>
   );
 }
