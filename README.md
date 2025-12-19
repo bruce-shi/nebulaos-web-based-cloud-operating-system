@@ -1,6 +1,6 @@
 # Nebula OS
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/bruce-shi/nebulaos-web-based-cloud-operating-system)
 
 A production-ready full-stack starter template built on Cloudflare Workers and Pages. Features a modern React frontend with Tailwind CSS, shadcn/ui components, Hono API backend, TanStack Query, and seamless TypeScript integration.
 
@@ -76,7 +76,7 @@ Or manually:
 
 For Pages: Use the [Cloudflare dashboard](https://dash.cloudflare.com) or Git integration.
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/bruce-shi/nebulaos-web-based-cloud-operating-system)
 
 **Config**: `wrangler.jsonc` handles assets, SPA fallback, and API routing (`/api/*`).
 
